@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcı Yönetimi{% endblock %}
+
+{% block content %}
+<div class="row g-4 animated-fade-in">
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1 text-slate-800">Kullanıcı Yönetimi</h4>
+                        <p class="text-muted mb-0 fs-sm">Sistemdeki kullanıcıları görüntüleyin ve yetki rollerini düzenleyin</p>
+                    </div>
+                </div>
+                
+                <form method="GET" action="{{ url_for('admin.users_list') }}" class="row g-3">
+                    <div class="col-md-9">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" name="q" class="form-control border-start-0" placeholder="Kullanıcı adı veya e-posta ara..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" class="btn btn-primary rounded-pill fw-semibold">Ara</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-premium table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>KULLANICI ID</th>
+                                <th>KULLANICI ADI</th>
+                                <th>E-POSTA ADRESİ</th>
+                                <th>DEPARTMAN</th>
+                                <th>ROLÜ</th>
+                                <th>KAYIT TARİHİ</th>
+                                <th class="text-end">İŞLEMLER</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if users %}
+                                {% for user in users %}
+                                    <tr>
+                                        <td><span class="fw-bold">#{{ user.id }}</span></td>
+                                        <td><span class="fw-semibold text-slate-800">{{ user.username }}</span></td>
+                                        <td><span class="text-slate-600">{{ user.email }}</span></td>
+                                        <td><span class="text-secondary fs-sm">{{ user.department.name if user.department else 'Atanmamış' }}</span></td>
+                                        <td>
+                                            {% if user.role == 'admin' %}
+                                                <span class="badge bg-danger text-white px-2.5 py-1">Yönetici (Admin)</span>
+                                            {% elif user.role == 'inventory_manager' %}
+                                                <span class="badge bg-primary text-white px-2.5 py-1">Envanter Sorumlusu</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary text-white px-2.5 py-1">Normal Kullanıcı</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="fs-sm text-muted">{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</span></td>
+                                        <td class="text-end">
+                                            {% if user.id != current_user.id %}
+                                                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    Rol Düzenle
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted fs-xs fw-semibold">Aktif Hesap</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                        Kullanıcı bulunamadı.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+                <div class="card-footer bg-white border-0 py-3">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('admin.users_list', page=pagination.prev_num, q=search_query) }}">Önceki</a>
+                            </li>
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('admin.users_list', page=page_num, q=search_query) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('admin.users_list', page=pagination.next_num, q=search_query) }}">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }} Rolünü Düzenle{% endblock %}
+
+{% block content %}
+<div class="row g-4 justify-content-center animated-fade-in">
+    <div class="col-md-6">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-5">
+                <h3 class="fw-bold text-slate-800 mb-2">Kullanıcı Rolünü Düzenle</h3>
+                <p class="text-muted fs-sm mb-4"><strong>{{ user.username }}</strong> kullanıcısının sistemsel rolünü güncelleyin.</p>
+                
+                <div class="alert alert-light border mb-4">
+                    <ul class="list-unstyled mb-0 fs-sm">
+                        <li><strong>Kullanıcı Adı:</strong> {{ user.username }}</li>
+                        <li><strong>E-posta:</strong> {{ user.email }}</li>
+                        <li><strong>Departman:</strong> {{ user.department.name if user.department else 'Atanmamış' }}</li>
+                    </ul>
+                </div>
+                
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        {{ form.role.label(class="form-label fw-semibold") }}
+                        {{ form.role(class="form-select" + (" is-invalid" if form.role.errors else "")) }}
+                        {% if form.role.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.role.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center border-top pt-4">
+                        <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-secondary rounded-pill px-4">İptal</a>
+                        {{ form.submit(class="btn btn-primary rounded-pill px-5 fw-semibold") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

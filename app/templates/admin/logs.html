@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}İşlem Geçmişi (Audit Logs){% endblock %}
+
+{% block content %}
+<div class="row g-4 animated-fade-in">
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-1 text-slate-800">İşlem Geçmişi (Audit Logs)</h4>
+                <p class="text-muted mb-0 fs-sm">Tüm envanter ve talep onay akışlarının detaylı log kayıtları</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-premium table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>LOG ID</th>
+                                <th>TALEP NO</th>
+                                <th>ÜRÜN ADI</th>
+                                <th>İŞLEMİ YAPAN</th>
+                                <th>ESKİ DURUM</th>
+                                <th>YENİ DURUM</th>
+                                <th>AÇIKLAMA / NOT</th>
+                                <th>İŞLEM TARİHİ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if logs %}
+                                {% for log in logs %}
+                                    <tr>
+                                        <td><span class="fw-bold text-muted">#{{ log.id }}</span></td>
+                                        <td>
+                                            <a href="{{ url_for('requests.detail', request_id=log.request_id) }}" class="fw-bold text-decoration-none">
+                                                #{{ log.request_id }}
+                                            </a>
+                                        </td>
+                                        <td><span class="fw-semibold text-slate-800">{{ log.request.item.name if log.request and log.request.item else 'Silinmiş Ürün' }}</span></td>
+                                        <td>
+                                            <span class="fw-medium text-slate-800">{{ log.modifier.username }}</span>
+                                            <span class="badge bg-light text-muted border fs-xs ms-1">{{ log.modifier.role }}</span>
+                                        </td>
+                                        <td><span class="text-muted fs-sm">{{ log.old_status if log.old_status else 'İlk Oluşturma' }}</span></td>
+                                        <td>
+                                            <span class="badge rounded-pill px-2.5 py-1 fs-xs 
+                                                {% if log.new_status == 'pending' %}badge-pending
+                                                {% elif log.new_status == 'approved' %}badge-approved
+                                                {% elif log.new_status == 'rejected' %}badge-rejected
+                                                {% elif log.new_status == 'delivered' %}badge-delivered
+                                                {% elif log.new_status == 'cancelled' %}badge-cancelled
+                                                {% endif %}">
+                                                {{ log.new_status }}
+                                            </span>
+                                        </td>
+                                        <td><span class="fs-sm text-slate-600">{{ log.note or '-' }}</span></td>
+                                        <td><span class="fs-sm text-muted">{{ log.created_at.strftime('%d.%m.%Y %H:%M') }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                                        Henüz log kaydı bulunmuyor.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+                <div class="card-footer bg-white border-0 py-3">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('admin.audit_logs', page=pagination.prev_num) }}">Önceki</a>
+                            </li>
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('admin.audit_logs', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('admin.audit_logs', page=pagination.next_num) }}">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
