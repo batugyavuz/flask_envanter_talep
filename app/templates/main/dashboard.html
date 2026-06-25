@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4 animated-fade-in">
+    <!-- Stat 1: Total Items -->
+    <div class="col-md-4">
+        <div class="card card-premium card-stat shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <h6 class="text-muted text-uppercase fs-xs tracking-wide mb-1 fw-bold">Toplam Ürün Çeşidi</h6>
+                    <h2 class="fw-bold mb-0 text-slate-800">{{ total_items }}</h2>
+                </div>
+                <div class="bg-primary-subtle p-3 rounded-circle text-primary">
+                    <i class="bi bi-box fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 ps-4">
+                <a href="{{ url_for('inventory.index') }}" class="fs-xs fw-semibold text-decoration-none">
+                    Tümünü Görüntüle <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat 2: Total Requests -->
+    <div class="col-md-4">
+        <div class="card card-premium card-stat-requests shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <h6 class="text-muted text-uppercase fs-xs tracking-wide mb-1 fw-bold">Toplam Talep Sayısı</h6>
+                    <h2 class="fw-bold mb-0 text-slate-800">{{ total_requests }}</h2>
+                </div>
+                <div class="bg-warning-subtle p-3 rounded-circle text-warning">
+                    <i class="bi bi-file-earmark-text fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 ps-4">
+                {% if current_user.is_manager %}
+                    <a href="{{ url_for('requests.all_requests') }}" class="fs-xs fw-semibold text-decoration-none text-warning">
+                        Tüm Talepleri Yönet <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('requests.my_requests') }}" class="fs-xs fw-semibold text-decoration-none text-warning">
+                        Taleplerimi Gör <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat 3: Critical Stock -->
+    <div class="col-md-4">
+        <div class="card card-premium card-stat-critical shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <h6 class="text-muted text-uppercase fs-xs tracking-wide mb-1 fw-bold">Kritik Stoktaki Ürünler</h6>
+                    <h2 class="fw-bold mb-0 text-danger">{{ critical_stock_count }}</h2>
+                </div>
+                <div class="bg-danger-subtle p-3 rounded-circle text-danger">
+                    <i class="bi bi-exclamation-triangle fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 ps-4">
+                <a href="{{ url_for('inventory.index', stock_status='critical') }}" class="fs-xs fw-semibold text-decoration-none text-danger">
+                    Kritik Ürünleri Listele <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 animated-fade-in">
+    <!-- Recent Requests -->
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-slate-800">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>
+                    {% if current_user.is_manager %}Son Talepler{% else %}Son Taleplerim{% endif %}
+                </h5>
+                {% if current_user.is_manager %}
+                    <a href="{{ url_for('requests.all_requests') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Tümünü Gör</a>
+                {% else %}
+                    <a href="{{ url_for('requests.my_requests') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Tümünü Gör</a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-premium table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>TALEP NO</th>
+                                {% if current_user.is_manager %}
+                                    <th>TALEP EDEN</th>
+                                    <th>DEPARTMAN</th>
+                                {% endif %}
+                                <th>ÜRÜN ADI</th>
+                                <th>MİKTAR</th>
+                                <th>TALEP TARİHİ</th>
+                                <th>DURUM</th>
+                                <th class="text-end">İŞLEM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_requests %}
+                                {% for req in recent_requests %}
+                                    <tr>
+                                        <td><span class="fw-bold">#{{ req.id }}</span></td>
+                                        {% if current_user.is_manager %}
+                                            <td>
+                                                <div class="fw-semibold">{{ req.user.username }}</div>
+                                                <div class="fs-xs text-muted">{{ req.user.email }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="text-secondary fs-sm">{{ req.user.department.name if req.user.department else 'Yok' }}</span>
+                                            </td>
+                                        {% endif %}
+                                        <td>
+                                            <div class="fw-semibold">{{ req.item.name }}</div>
+                                            <div class="fs-xs text-muted">{{ req.item.category.name if req.item.category else 'Kategorisiz' }}</div>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark fs-sm border px-2 py-1">{{ req.quantity }}</span></td>
+                                        <td><span class="fs-sm text-muted">{{ req.created_at.strftime('%d.%m.%Y %H:%M') }}</span></td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-1.5 fs-xs 
+                                                {% if req.status == 'pending' %}badge-pending
+                                                {% elif req.status == 'approved' %}badge-approved
+                                                {% elif req.status == 'rejected' %}badge-rejected
+                                                {% elif req.status == 'delivered' %}badge-delivered
+                                                {% elif req.status == 'cancelled' %}badge-cancelled
+                                                {% endif %}">
+                                                {% if req.status == 'pending' %}Beklemede
+                                                {% elif req.status == 'approved' %}Onaylandı
+                                                {% elif req.status == 'rejected' %}Reddedildi
+                                                {% elif req.status == 'delivered' %}Teslim Edildi
+                                                {% elif req.status == 'cancelled' %}İptal Edildi
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('requests.detail', request_id=req.id) }}" class="btn btn-sm btn-light border rounded-pill px-3">Detay</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="{% if current_user.is_manager %}8{% else %}6{% endif %}" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                        Henüz bir talep bulunmamaktadır.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

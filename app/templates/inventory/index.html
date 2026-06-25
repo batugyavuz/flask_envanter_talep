@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Envanter Listesi{% endblock %}
+
+{% block content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Filters Sidebar / Header -->
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1 text-slate-800">Envanter Listesi</h4>
+                        <p class="text-muted mb-0 fs-sm">Kurum demirbaşları ve sarf malzemeleri takibi</p>
+                    </div>
+                    {% if current_user.is_manager %}
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('inventory.categories') }}" class="btn btn-outline-primary rounded-pill px-3 fw-medium">
+                                <i class="bi bi-tags me-1"></i> Kategoriler
+                            </a>
+                            <a href="{{ url_for('inventory.add_item') }}" class="btn btn-primary rounded-pill px-3 fw-medium">
+                                <i class="bi bi-plus-circle me-1"></i> Yeni Ürün Ekle
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <form method="GET" action="{{ url_for('inventory.index') }}" class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" name="q" class="form-control border-start-0" placeholder="Ürün adı veya açıklama ara..." value="{{ search_query }}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <select name="category_id" class="form-select">
+                            <option value="all" {% if category_filter == 'all' or not category_filter %}selected{% endif %}>Tüm Kategoriler</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if category_filter == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <select name="stock_status" class="form-select">
+                            <option value="all" {% if stock_filter == 'all' or not stock_filter %}selected{% endif %}>Tüm Stok Durumları</option>
+                            <option value="normal" {% if stock_filter == 'normal' %}selected{% endif %}>Normal Stok</option>
+                            <option value="critical" {% if stock_filter == 'critical' %}selected{% endif %}>Kritik Stok seviyesi</option>
+                            <option value="out_of_stock" {% if stock_filter == 'out_of_stock' %}selected{% endif %}>Stokta Yok</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-secondary rounded-pill fw-semibold">Filtrele</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="col-12">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-premium table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ÜRÜN ADI</th>
+                                <th>KATEGORİ</th>
+                                <th>STOK MİKTARI</th>
+                                <th>KRİTİK SEVİYE</th>
+                                <th>KONUM</th>
+                                <th>DURUM</th>
+                                <th class="text-end">İŞLEMLER</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if items %}
+                                {% for item in items %}
+                                    <tr>
+                                        <td><span class="fw-bold">#{{ item.id }}</span></td>
+                                        <td>
+                                            <div class="fw-semibold text-slate-800">{{ item.name }}</div>
+                                            <div class="fs-xs text-muted text-truncate" style="max-width: 250px;">{{ item.description or 'Açıklama girilmemiş' }}</div>
+                                        </td>
+                                        <td><span class="badge bg-secondary-subtle text-secondary border px-2.5 py-1">{{ item.category.name }}</span></td>
+                                        <td><span class="fw-bold">{{ item.quantity }}</span></td>
+                                        <td><span class="text-muted">{{ item.critical_stock_level }}</span></td>
+                                        <td><span class="fs-sm text-slate-600"><i class="bi bi-geo-alt me-1"></i>{{ item.location or 'Girilmemiş' }}</span></td>
+                                        <td>
+                                            {% if item.quantity == 0 %}
+                                                <span class="badge bg-danger-subtle text-danger border px-2 py-1">Stokta Yok</span>
+                                            {% elif item.is_critical %}
+                                                <span class="badge bg-warning-subtle text-warning border px-2 py-1">Kritik Stok</span>
+                                            {% else %}
+                                                <span class="badge bg-success-subtle text-success border px-2 py-1">Güvenli</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-1">
+                                                <a href="{{ url_for('inventory.detail', item_id=item.id) }}" class="btn btn-sm btn-light border rounded-pill px-2.5">
+                                                    <i class="bi bi-eye"></i> Detay
+                                                </a>
+                                                {% if current_user.is_manager %}
+                                                    <a href="{{ url_for('inventory.edit_item', item_id=item.id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-search fs-1 d-block mb-2"></i>
+                                        Aramanıza uygun ürün bulunamadı.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+                <div class="card-footer bg-white border-0 py-3">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('inventory.index', page=pagination.prev_num, q=search_query, category_id=category_filter, stock_status=stock_filter) }}">Önceki</a>
+                            </li>
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('inventory.index', page=page_num, q=search_query, category_id=category_filter, stock_status=stock_filter) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('inventory.index', page=pagination.next_num, q=search_query, category_id=category_filter, stock_status=stock_filter) }}">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Kategori Yönetimi{% endblock %}
+
+{% block content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Add Category Form -->
+    <div class="col-md-5">
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3 text-slate-800"><i class="bi bi-tag-fill me-2 text-primary"></i>Kategori Ekle</h5>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label fw-medium") }}
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                        {% if form.name.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.name.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.description.label(class="form-label fw-medium") }}
+                        {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows=3) }}
+                        {% if form.description.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.description.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary rounded-pill fw-semibold") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category List -->
+    <div class="col-md-7">
+        <div class="card card-premium shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3 text-slate-800"><i class="bi bi-list-ul me-2 text-primary"></i>Kategoriler</h5>
+                <div class="table-responsive">
+                    <table class="table table-premium table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%">ID</th>
+                                <th style="width: 30%">KATEGORİ ADI</th>
+                                <th style="width: 60%">AÇIKLAMA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if categories %}
+                                {% for cat in categories %}
+                                    <tr>
+                                        <td><span class="fw-bold">#{{ cat.id }}</span></td>
+                                        <td><span class="fw-semibold text-slate-800">{{ cat.name }}</span></td>
+                                        <td><span class="fs-sm text-muted">{{ cat.description or 'Açıklama girilmemiş.' }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                        Kategori bulunamadı.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

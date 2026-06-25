@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Yetkisiz Erişim (403){% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <h1 class="error-code">403</h1>
+    <h2 class="h4 text-slate-800 fw-bold mt-3">Yetkisiz Erişim</h2>
+    <p class="text-muted mt-2">Bu sayfaya erişim yetkiniz bulunmamaktadır.</p>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary rounded-pill px-4 mt-3">
+        <i class="bi bi-house-door me-1"></i> Anasayfaya Dön
+    </a>
+</div>
+{% endblock %}
