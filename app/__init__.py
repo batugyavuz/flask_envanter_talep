@@ -64,6 +64,10 @@ def create_app(config_class=None):
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
     
+    # Register CLI commands
+    from app.cli import register_commands
+    register_commands(app)
+    
     # Add context processor to make utility info available in all templates
     @app.context_processor
     def utility_processor():
