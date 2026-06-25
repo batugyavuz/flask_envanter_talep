@@ -1,0 +1,21 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.env.local
+.env.production
+.env.development
+venv/
+env/
+ENV/
+
+# Database / IDE
+instance/
+*.db
+*.sqlite
+.vscode/
+.idea/
+.pytest_cache/
