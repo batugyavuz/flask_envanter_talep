@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Talep Detayı #{{ req.id }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 animated-fade-in">
+    <!-- Main Request Details -->
+    <div class="col-md-8">
+        <div class="card card-premium shadow-sm border-0 mb-4">
+            <div class="card-body p-4.5">
+                <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+                    <div>
+                        <span class="text-muted fs-xs d-block mb-1">TALEP NUMARASI</span>
+                        <h4 class="fw-bold text-slate-800 mb-0">Talep #{{ req.id }}</h4>
+                    </div>
+                    <div>
+                        <span class="badge rounded-pill px-3 py-2 fs-sm 
+                            {% if req.status == 'pending' %}badge-pending
+                            {% elif req.status == 'approved' %}badge-approved
+                            {% elif req.status == 'rejected' %}badge-rejected
+                            {% elif req.status == 'delivered' %}badge-delivered
+                            {% elif req.status == 'cancelled' %}badge-cancelled
+                            {% endif %}">
+                            {% if req.status == 'pending' %}Beklemede
+                            {% elif req.status == 'approved' %}Onaylandı
+                            {% elif req.status == 'rejected' %}Reddedildi
+                            {% elif req.status == 'delivered' %}Teslim Edildi
+                            {% elif req.status == 'cancelled' %}İptal Edildi
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted fs-xs text-uppercase tracking-wide fw-bold mb-2">Talep Bilgileri</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Talep Eden:</span>
+                                <span class="fw-bold text-slate-800">{{ req.user.username }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">E-posta:</span>
+                                <span class="text-slate-800">{{ req.user.email }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Departman:</span>
+                                <span class="text-slate-800">{{ req.user.department.name if req.user.department else 'Yok' }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Talep Tarihi:</span>
+                                <span class="text-slate-800">{{ req.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted fs-xs text-uppercase tracking-wide fw-bold mb-2">Ürün Bilgileri</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Ürün Adı:</span>
+                                <a href="{{ url_for('inventory.detail', item_id=req.item.id) }}" class="fw-bold text-decoration-none">{{ req.item.name }}</a>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Kategori:</span>
+                                <span class="text-slate-800">{{ req.item.category.name }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Talep Edilen Miktar:</span>
+                                <span class="badge bg-light text-dark border px-2 py-1 fs-xs">{{ req.quantity }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 py-2">
+                                <span class="text-muted">Mevcut Stok:</span>
+                                <span class="fw-bold text-slate-800">{{ req.item.quantity }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-muted fs-xs text-uppercase tracking-wide fw-bold mb-2">Kullanıcı Notu</h6>
+                    <div class="p-3 bg-light rounded-3 text-slate-700 fs-sm">
+                        {{ req.request_note or 'Kullanıcı not girmemiş.' }}
+                    </div>
+                </div>
+
+                {% if req.manager_note %}
+                    <div class="mb-4">
+                        <h6 class="text-muted fs-xs text-uppercase tracking-wide fw-bold mb-2">Yönetici Notu / Red Gerekçesi</h6>
+                        <div class="p-3 bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-3 fs-sm">
+                            {{ req.manager_note }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Request Timeline / Log History -->
+        <div class="card card-premium shadow-sm border-0">
+            <div class="card-body p-4.5">
+                <h5 class="fw-bold text-slate-800 mb-4"><i class="bi bi-clock-history me-2 text-primary"></i>İşlem Geçmişi (Audit Trail)</h5>
+                <div class="position-relative ps-3" style="border-left: 2px solid var(--border-color);">
+                    {% for log in logs %}
+                        <div class="mb-4 position-relative">
+                            <div class="position-absolute start-0 translate-middle bg-primary rounded-circle" style="left: -17px !important; top: 10px; width: 10px; height: 10px;"></div>
+                            <div class="ps-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-slate-800 fs-sm">{{ log.modifier.username }}</span>
+                                    <span class="fs-xs text-muted">{{ log.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                                </div>
+                                <p class="mb-0 fs-sm text-slate-600">
+                                    Durum değişimi: 
+                                    <span class="text-muted fs-xs fw-semibold">{{ log.old_status if log.old_status else 'İlk Oluşturma' }}</span>
+                                    <i class="bi bi-arrow-right mx-1 text-muted fs-xs"></i>
+                                    <span class="fw-bold text-primary fs-xs">{{ log.new_status }}</span>
+                                </p>
+                                {% if log.note %}
+                                    <p class="mb-0 fs-xs text-muted mt-1 bg-light p-2 rounded">{{ log.note }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Sidebar Panel -->
+    <div class="col-md-4">
+        <div class="card card-premium shadow-sm border-0 mb-4 position-sticky" style="top: 24px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-slate-800 mb-3"><i class="bi bi-gear-fill me-2 text-primary"></i>İşlemler</h5>
+                
+                {% if req.status == 'pending' %}
+                    {% if current_user.is_manager %}
+                        <!-- Manager Actions: Approve / Reject -->
+                        <div class="d-grid gap-2">
+                            <!-- Approve Action -->
+                            <form method="POST" action="{{ url_for('requests.approve', request_id=req.id) }}">
+                                {{ approve_form.hidden_tag() }}
+                                <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-medium" {% if req.item.quantity < req.quantity %}disabled{% endif %}>
+                                    <i class="bi bi-check2-circle me-1"></i> Talebi Onayla
+                                </button>
+                            </form>
+                            
+                            {% if req.item.quantity < req.quantity %}
+                                <div class="alert alert-danger fs-xs py-2 border-0 shadow-none mb-0">
+                                    Stok yetersiz olduğu için onaylanamaz.
+                                </div>
+                            {% endif %}
+                            
+                            <hr class="text-muted opacity-25">
+                            
+                            <!-- Reject Action Form -->
+                            <form method="POST" action="{{ url_for('requests.reject', request_id=req.id) }}">
+                                {{ reject_form.hidden_tag() }}
+                                <div class="mb-3 text-start">
+                                    {{ reject_form.manager_note.label(class="form-label fs-xs fw-bold text-muted") }}
+                                    {{ reject_form.manager_note(class="form-control fs-sm" + (" is-invalid" if reject_form.manager_note.errors else ""), rows=3) }}
+                                    {% if reject_form.manager_note.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in reject_form.manager_note.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 fw-medium">
+                                    <i class="bi bi-x-circle me-1"></i> Talebi Reddet
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    
+                    {% if req.user_id == current_user.id or current_user.role == 'admin' %}
+                        <!-- User / Admin Cancel Action -->
+                        {% if current_user.is_manager %}
+                            <hr class="text-muted opacity-25">
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('requests.cancel', request_id=req.id) }}" class="d-grid mt-2">
+                            {{ cancel_form.hidden_tag() }}
+                            <button type="submit" class="btn btn-outline-danger rounded-pill py-2 fw-medium">
+                                <i class="bi bi-trash me-1"></i> Talebi İptal Et
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                {% elif req.status == 'approved' %}
+                    {% if current_user.is_manager %}
+                        <!-- Manager Actions: Mark as Delivered -->
+                        <div class="d-grid gap-2">
+                            <form method="POST" action="{{ url_for('requests.deliver', request_id=req.id) }}">
+                                {{ deliver_form.hidden_tag() }}
+                                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2.5 fw-medium">
+                                    <i class="bi bi-truck me-1"></i> Teslim Edildi Yap
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <p class="text-muted fs-sm text-center mb-0">
+                            Talep onaylanmıştır, dağıtım/teslim aşamasındadır.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <!-- Inactive / Closed Statuses -->
+                    <div class="text-center py-3">
+                        <i class="bi bi-lock-fill text-muted fs-3"></i>
+                        <p class="text-muted fs-sm mt-2 mb-0">
+                            Bu talep sonuçlanmıştır. Herhangi bir işlem yapılamaz.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
